@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="sn.medinoise.caisse.controller.DashboardController"
+            stylesheets="@../css/medinoise.css"
+            prefWidth="1280" prefHeight="800"
+            style="-fx-background-color:#F5EEE4;">
+
+    <!-- ═══════════ TOPBAR ═══════════ -->
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="14">
+            <VBox alignment="CENTER_LEFT">
+                <Label text="LA MEDINOISE" styleClass="topbar-logo"/>
+                <Label text="Tableau de Bord Multi-Caisse" styleClass="topbar-sous"/>
+            </VBox>
+            <Label fx:id="lblDateHeure" text="-- -- --"
+                   style="-fx-font-size:14px; -fx-font-weight:bold; -fx-text-fill:#F5C97A;"/>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <Label text="Actualisation dans" style="-fx-font-size:10px; -fx-text-fill:rgba(255,255,255,0.6);"/>
+            <Label fx:id="lblCountdown" text="30s"
+                   style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#81C784;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <!-- Statut DB -->
+            <Label fx:id="lblStatutDB" text="● En ligne"
+                   style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#81C784;"/>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <VBox alignment="CENTER_RIGHT">
+                <Label fx:id="lblUser" text="Utilisateur" styleClass="topbar-user"/>
+                <Label fx:id="lblRole" text="Role"        styleClass="topbar-role"/>
+            </VBox>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <Button text="🔄 Actualiser" styleClass="btn-topbar" onAction="#onActualiser"/>
+            <Button text="⏻ Déconnexion" styleClass="btn-topbar-danger" onAction="#onDeconnexion"/>
+        </HBox>
+    </top>
+
+    <!-- ═══════════ CENTRE : TabPane ═══════════ -->
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE"
+                 style="-fx-background-color:#F5EEE4;">
+
+            <!-- ════ ONGLET 1 : VUE GLOBALE ════ -->
+            <Tab text="📊  Vue Globale" fx:id="tabGlobal">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                    <VBox spacing="16" style="-fx-padding:18;">
+
+                        <!-- KPI Row 1 : CA -->
+                        <HBox spacing="14">
+                            <!-- CA Aujourd'hui -->
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="CA AUJOURD'HUI" styleClass="rapport-titre"/>
+                                <Label fx:id="lblCaJour" text="0 F" styleClass="rapport-valeur-vert"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <Label fx:id="lblTicketsJour" text="0 ticket"
+                                           style="-fx-font-size:12px; -fx-text-fill:#7A6255;"/>
+                                    <Label fx:id="lblDiffHier" text=""
+                                           style="-fx-font-size:11px; -fx-font-weight:bold;"/>
+                                </HBox>
+                            </VBox>
+                            <!-- CA Semaine -->
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="CA SEMAINE" styleClass="rapport-titre"/>
+                                <Label fx:id="lblCaSemaine" text="0 F" styleClass="rapport-valeur"/>
+                                <Label fx:id="lblMoyJourSem" text="Moy. / jour : 0 F"
+                                       style="-fx-font-size:11px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                            <!-- CA Mois -->
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="CA MOIS EN COURS" styleClass="rapport-titre"/>
+                                <Label fx:id="lblCaMois" text="0 F" styleClass="rapport-valeur"/>
+                                <Label fx:id="lblMoyJourMois" text="Moy. / jour : 0 F"
+                                       style="-fx-font-size:11px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                            <!-- CA Hier -->
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="CA HIER" styleClass="rapport-titre"/>
+                                <Label fx:id="lblCaHier" text="0 F" styleClass="rapport-valeur"/>
+                                <Label fx:id="lblTicketsHier" text="0 ticket"
+                                       style="-fx-font-size:11px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- KPI Row 2 : Opérationnel -->
+                        <HBox spacing="14">
+                            <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS"
+                                  style="-fx-cursor:hand;" onMouseClicked="#onClicAlertes">
+                                <Label text="ALERTES STOCK" styleClass="rapport-titre"
+                                       style="-fx-text-fill:#C62828;"/>
+                                <Label fx:id="lblAlertesStock" text="0"
+                                       style="-fx-font-size:40px; -fx-font-weight:bold; -fx-text-fill:#C62828;"/>
+                                <Label text="Cliquer pour voir" style="-fx-font-size:10px; -fx-text-fill:#C8B09A;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="DEMANDES EN ATTENTE" styleClass="rapport-titre"
+                                       style="-fx-text-fill:#E65100;"/>
+                                <Label fx:id="lblDemandesAttente" text="0"
+                                       style="-fx-font-size:40px; -fx-font-weight:bold; -fx-text-fill:#E65100;"/>
+                                <Label text="a traiter" style="-fx-font-size:10px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="BC EN COURS" styleClass="rapport-titre"
+                                       style="-fx-text-fill:#1565C0;"/>
+                                <Label fx:id="lblBcCours" text="0"
+                                       style="-fx-font-size:40px; -fx-font-weight:bold; -fx-text-fill:#1565C0;"/>
+                                <Label text="commandes actives" style="-fx-font-size:10px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="VALEUR STOCK" styleClass="rapport-titre"
+                                       style="-fx-text-fill:#2E7D32;"/>
+                                <Label fx:id="lblValeurStock" text="0 F"
+                                       style="-fx-font-size:24px; -fx-font-weight:bold; -fx-text-fill:#2E7D32;"/>
+                                <Label fx:id="lblNbReferences" text="0 references"
+                                       style="-fx-font-size:10px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="CAISSES OUVERTES" styleClass="rapport-titre"
+                                       style="-fx-text-fill:#6A1B9A;"/>
+                                <Label fx:id="lblCaissesOuvertes" text="0 / 0"
+                                       style="-fx-font-size:40px; -fx-font-weight:bold; -fx-text-fill:#6A1B9A;"/>
+                                <Label text="sessions actives" style="-fx-font-size:10px; -fx-text-fill:#7A6255;"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Ligne 2 : Graphe 30j + Paiements -->
+                        <HBox spacing="14">
+                            <!-- Graphe 30 jours -->
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="10" minWidth="500">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <Label text="CHIFFRE D'AFFAIRES — 30 DERNIERS JOURS"
+                                           style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"
+                                           HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="lblLegGraphe30" text=""
+                                           style="-fx-font-size:11px; -fx-text-fill:#7A6255;"/>
+                                </HBox>
+                                <VBox fx:id="vboxGraphe30" VBox.vgrow="ALWAYS" spacing="4"
+                                      style="-fx-padding:4 0;"/>
+                            </VBox>
+                            <!-- Répartition paiements -->
+                            <VBox styleClass="rapport-card" prefWidth="340" spacing="10">
+                                <Label text="REPARTITION PAIEMENTS — AUJOURD'HUI"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxPaiements" spacing="8"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Ligne 3 : Top produits + Dernières ventes -->
+                        <HBox spacing="14">
+                            <!-- Top 10 produits semaine -->
+                            <VBox styleClass="rapport-card" prefWidth="420" spacing="10">
+                                <Label text="TOP 10 PRODUITS — CETTE SEMAINE"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxTopProduits" spacing="5"/>
+                            </VBox>
+                            <!-- Dernières 30 ventes -->
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="10">
+                                <Label text="FLUX DES VENTES EN TEMPS REEL (30 dernieres)"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <TableView fx:id="tvDernieresVentes" VBox.vgrow="ALWAYS" prefHeight="260">
+                                    <columns>
+                                        <TableColumn fx:id="colVHeure"  text="Heure"    prefWidth="68"/>
+                                        <TableColumn fx:id="colVCaisse" text="Caisse"   prefWidth="120"/>
+                                        <TableColumn fx:id="colVMt"     text="Montant"  prefWidth="110"/>
+                                        <TableColumn fx:id="colVMode"   text="Mode"     prefWidth="115"/>
+                                        <TableColumn fx:id="colVClient" text="Client"   prefWidth="120"/>
+                                        <TableColumn fx:id="colVNbArt"  text="Articles" prefWidth="70"/>
+                                    </columns>
+                                    <placeholder>
+                                        <Label text="Aucune vente aujourd'hui"
+                                               style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                                    </placeholder>
+                                </TableView>
+                            </VBox>
+                        </HBox>
+
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- ════ ONGLET 2 : PAR CAISSE ════ -->
+            <Tab text="🏪  Par Caisse" fx:id="tabCaisses">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                    <VBox spacing="16" style="-fx-padding:18;">
+
+                        <Label text="Performance par poste de caisse — Aujourd'hui"
+                               style="-fx-font-size:17px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+
+                        <!-- Cartes par caisse (générées dynamiquement) -->
+                        <HBox fx:id="hboxCartesCaisses" spacing="14" alignment="TOP_LEFT"/>
+
+                        <!-- Tableau détaillé caisses -->
+                        <VBox styleClass="rapport-card" spacing="10">
+                            <Label text="TABLEAU CONSOLIDE — TOUTES CAISSES"
+                                   style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                            <TableView fx:id="tvCaisses" prefHeight="200">
+                                <columns>
+                                    <TableColumn fx:id="colCStatut"  text="Statut"     prefWidth="80"/>
+                                    <TableColumn fx:id="colCNom"     text="Caisse"     prefWidth="160"/>
+                                    <TableColumn fx:id="colCCa"      text="CA (F)"     prefWidth="120"/>
+                                    <TableColumn fx:id="colCTickets" text="Tickets"    prefWidth="75"/>
+                                    <TableColumn fx:id="colCMoyTick" text="Moy/ticket" prefWidth="105"/>
+                                    <TableColumn fx:id="colCEspeces" text="Especes"    prefWidth="110"/>
+                                    <TableColumn fx:id="colCWave"    text="Wave"       prefWidth="90"/>
+                                    <TableColumn fx:id="colCOm"      text="Orange M."  prefWidth="90"/>
+                                    <TableColumn fx:id="colCFree"    text="Free M."    prefWidth="85"/>
+                                    <TableColumn fx:id="colCCredit"  text="Credit"     prefWidth="85"/>
+                                </columns>
+                                <placeholder>
+                                    <Label text="Aucune vente aujourd'hui"
+                                           style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                        <!-- Sessions en cours -->
+                        <VBox styleClass="rapport-card" spacing="10">
+                            <Label text="SESSIONS CAISSE EN COURS"
+                                   style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                            <TableView fx:id="tvSessions" prefHeight="180">
+                                <columns>
+                                    <TableColumn fx:id="colSStat"    text="Statut"     prefWidth="90"/>
+                                    <TableColumn fx:id="colSCaisse"  text="Caisse"     prefWidth="160"/>
+                                    <TableColumn fx:id="colSAgent"   text="Agent"      prefWidth="160"/>
+                                    <TableColumn fx:id="colSOuvRef"  text="Ouverture"  prefWidth="140"/>
+                                    <TableColumn fx:id="colSFond"    text="Fond init." prefWidth="110"/>
+                                    <TableColumn fx:id="colSTotal"   text="Total enc." prefWidth="120"/>
+                                    <TableColumn fx:id="colSDuree"   text="Duree"      prefWidth="90"/>
+                                </columns>
+                                <placeholder>
+                                    <Label text="Aucune session ouverte"
+                                           style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- ════ ONGLET 3 : ANALYSES ════ -->
+            <Tab text="📈  Analyses" fx:id="tabAnalyses">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                    <VBox spacing="16" style="-fx-padding:18;">
+
+                        <Label text="Analyses et tendances"
+                               style="-fx-font-size:17px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+
+                        <!-- Ligne 1 : Tendance 7j par caisse + Heures de pointe -->
+                        <HBox spacing="14">
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="10">
+                                <Label text="CA PAR CAISSE — 7 DERNIERS JOURS"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxGrapheCaisses7j" spacing="6"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" prefWidth="380" spacing="10">
+                                <Label text="HEURES DE POINTE (aujourd'hui)"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxHeuresPointe" spacing="4"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Ligne 2 : Comparaison mois -->
+                        <HBox spacing="14">
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="10">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <Label text="COMPARAISON MENSUELLE (12 derniers mois)"
+                                           style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"
+                                           HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <VBox fx:id="vboxCompMois" spacing="6"/>
+                            </VBox>
+                            <!-- Ticket moyen par mode de paiement -->
+                            <VBox styleClass="rapport-card" prefWidth="340" spacing="10">
+                                <Label text="TICKET MOYEN PAR MODE (mois)"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxTicketMoyen" spacing="8"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Ligne 3 : Familles de produits -->
+                        <HBox spacing="14">
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="10">
+                                <Label text="REPARTITION DU CA PAR FAMILLE DE PRODUITS (mois)"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxFamilles" spacing="6"/>
+                            </VBox>
+                            <!-- Jours de la semaine -->
+                            <VBox styleClass="rapport-card" prefWidth="380" spacing="10">
+                                <Label text="CA MOYEN PAR JOUR DE LA SEMAINE (mois)"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <VBox fx:id="vboxJoursSemaine" spacing="6"/>
+                            </VBox>
+                        </HBox>
+
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- ════ ONGLET 4 : ALERTES & STOCKS ════ -->
+            <Tab text="⚠  Alertes" fx:id="tabAlertes">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                    <VBox spacing="16" style="-fx-padding:18;">
+
+                        <!-- KPI alertes -->
+                        <HBox spacing="14">
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="RUPTURES" styleClass="rapport-titre" style="-fx-text-fill:#C62828;"/>
+                                <Label fx:id="lblNbRuptures" text="0"
+                                       style="-fx-font-size:36px; -fx-font-weight:bold; -fx-text-fill:#C62828;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="STOCK FAIBLE" styleClass="rapport-titre" style="-fx-text-fill:#E65100;"/>
+                                <Label fx:id="lblNbAlertesFaibles" text="0"
+                                       style="-fx-font-size:36px; -fx-font-weight:bold; -fx-text-fill:#E65100;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="VALEUR ALERTE" styleClass="rapport-titre"/>
+                                <Label fx:id="lblValeurAlertes" text="0 F"
+                                       style="-fx-font-size:24px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="DEMANDES EN ATTENTE" styleClass="rapport-titre" style="-fx-text-fill:#E65100;"/>
+                                <Label fx:id="lblDemandesAlerte" text="0"
+                                       style="-fx-font-size:36px; -fx-font-weight:bold; -fx-text-fill:#E65100;"/>
+                            </VBox>
+                            <VBox styleClass="rapport-card" HBox.hgrow="ALWAYS" spacing="4">
+                                <Label text="BC EN RETARD" styleClass="rapport-titre" style="-fx-text-fill:#1565C0;"/>
+                                <Label fx:id="lblBcEnRetard" text="0"
+                                       style="-fx-font-size:36px; -fx-font-weight:bold; -fx-text-fill:#1565C0;"/>
+                            </VBox>
+                        </HBox>
+
+                        <!-- Tableau articles en alerte -->
+                        <VBox styleClass="rapport-card" spacing="10">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Label text="ARTICLES EN RUPTURE / STOCK FAIBLE"
+                                       style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#C62828;"
+                                       HBox.hgrow="ALWAYS"/>
+                                <Button text="Commander tout" onAction="#onCommanderAlerts"
+                                        style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                               -fx-background-radius:8; -fx-padding:7 14; -fx-cursor:hand;
+                                               -fx-font-weight:bold; -fx-font-size:12px;"/>
+                            </HBox>
+                            <TableView fx:id="tvAlertes" prefHeight="260">
+                                <columns>
+                                    <TableColumn fx:id="colAEtat"   text="Etat"      prefWidth="85"/>
+                                    <TableColumn fx:id="colARef"    text="Ref"       prefWidth="75"/>
+                                    <TableColumn fx:id="colANom"    text="Article"   prefWidth="220"/>
+                                    <TableColumn fx:id="colAFam"    text="Famille"   prefWidth="110"/>
+                                    <TableColumn fx:id="colAQte"    text="Stock"     prefWidth="80"/>
+                                    <TableColumn fx:id="colASeuil"  text="Seuil"     prefWidth="80"/>
+                                    <TableColumn fx:id="colACout"   text="Cout moy." prefWidth="100"/>
+                                    <TableColumn fx:id="colAValeur" text="Valeur"    prefWidth="110"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+
+                        <!-- BC en retard -->
+                        <VBox styleClass="rapport-card" spacing="10">
+                            <Label text="BONS DE COMMANDE EN RETARD DE LIVRAISON"
+                                   style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#1565C0;"/>
+                            <TableView fx:id="tvBcRetard" prefHeight="180">
+                                <columns>
+                                    <TableColumn fx:id="colBCNum"     text="Numero"       prefWidth="130"/>
+                                    <TableColumn fx:id="colBCFourn"   text="Fournisseur"  prefWidth="180"/>
+                                    <TableColumn fx:id="colBCMontant" text="Montant TTC"  prefWidth="120"/>
+                                    <TableColumn fx:id="colBCLivPrev" text="Livraison pr." prefWidth="120"/>
+                                    <TableColumn fx:id="colBCRetard"  text="Retard"       prefWidth="90"/>
+                                    <TableColumn fx:id="colBCStatut"  text="Statut"       prefWidth="120"/>
+                                </columns>
+                                <placeholder>
+                                    <Label text="Aucun BC en retard" style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- ════ ONGLET 5 : RAPPORT ════ -->
+            <Tab text="🖨  Rapport" fx:id="tabRapport">
+                <ScrollPane fitToWidth="true"
+                            style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                    <VBox spacing="16" style="-fx-padding:18;">
+
+                        <HBox alignment="CENTER_LEFT" spacing="14">
+                            <Label text="Génération de rapports"
+                                   style="-fx-font-size:17px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                        </HBox>
+
+                        <!-- Rapport journalier -->
+                        <VBox styleClass="rapport-card" spacing="14">
+                            <Label text="RAPPORT JOURNALIER TOUTES CAISSES"
+                                   style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                            <HBox spacing="14" alignment="CENTER_LEFT">
+                                <Label text="Date :" style="-fx-font-weight:bold; -fx-text-fill:#5C3319;"/>
+                                <DatePicker fx:id="dpRapportDate" style="-fx-pref-height:38px;"/>
+                                <Button text="🔍 Générer le rapport" onAction="#onGenererRapport"
+                                        style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                               -fx-background-radius:10; -fx-padding:10 20; -fx-cursor:hand;
+                                               -fx-font-weight:bold; -fx-font-size:13px;"/>
+                            </HBox>
+
+                            <!-- Résumé généré -->
+                            <VBox fx:id="vbRapportGenere" visible="false" managed="false" spacing="12">
+                                <!-- KPI rapport -->
+                                <HBox spacing="14" fx:id="hboxKpiRapport"/>
+
+                                <!-- Tableau par caisse -->
+                                <TableView fx:id="tvRapportCaisses" prefHeight="200">
+                                    <columns>
+                                        <TableColumn fx:id="colRCNom"     text="Caisse"    prefWidth="160"/>
+                                        <TableColumn fx:id="colRCTick"    text="Tickets"   prefWidth="80"/>
+                                        <TableColumn fx:id="colRCCa"      text="CA TTC"    prefWidth="120"/>
+                                        <TableColumn fx:id="colRCEsp"     text="Especes"   prefWidth="110"/>
+                                        <TableColumn fx:id="colRCWave"    text="Wave"      prefWidth="100"/>
+                                        <TableColumn fx:id="colRCOm"      text="Orange M." prefWidth="100"/>
+                                        <TableColumn fx:id="colRCFree"    text="Free M."   prefWidth="90"/>
+                                        <TableColumn fx:id="colRCCred"    text="Credit"    prefWidth="90"/>
+                                    </columns>
+                                </TableView>
+
+                                <!-- Aperçu texte du rapport -->
+                                <Label text="APERCU DU RAPPORT"
+                                       style="-fx-font-size:12px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"/>
+                                <TextArea fx:id="taRapportTexte" editable="false"
+                                          prefHeight="300" wrapText="false"
+                                          style="-fx-font-family:'Courier New'; -fx-font-size:12px;
+                                                 -fx-background-color:#1a1a1a; -fx-text-fill:#f0f0f0;"/>
+
+                                <Button text="🖨 Imprimer / Exporter" onAction="#onImprimerRapport"
+                                        style="-fx-background-color:#3D2010; -fx-text-fill:#F5C97A;
+                                               -fx-font-size:13px; -fx-font-weight:bold;
+                                               -fx-background-radius:10; -fx-padding:12 24; -fx-cursor:hand;"/>
+                            </VBox>
+                        </VBox>
+
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+        </TabPane>
+    </center>
+</BorderPane>

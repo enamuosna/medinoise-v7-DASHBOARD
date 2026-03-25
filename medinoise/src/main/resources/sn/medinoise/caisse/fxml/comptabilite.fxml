@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="sn.medinoise.caisse.controller.ComptabiliteController"
+            stylesheets="@../css/medinoise.css"
+            prefWidth="1280" prefHeight="800"
+            style="-fx-background-color:#F5EEE4;">
+
+    <!-- TOPBAR -->
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="14">
+            <VBox alignment="CENTER_LEFT">
+                <Label text="LA MEDINOISE" styleClass="topbar-logo"/>
+                <Label text="Comptabilite des Matieres" styleClass="topbar-sous"/>
+            </VBox>
+            <Label fx:id="lblModule" text="Module" styleClass="topbar-caisse"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblHeure" text="00:00" styleClass="topbar-heure"/>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <VBox alignment="CENTER_RIGHT">
+                <Label fx:id="lblUser" text="Utilisateur" styleClass="topbar-user"/>
+                <Label fx:id="lblRole" text="Role"        styleClass="topbar-role"/>
+            </VBox>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <Button text="Deconnexion" styleClass="btn-topbar-danger" onAction="#onDeconnexion"/>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.22"
+                   style="-fx-background-color:#F5EEE4;">
+
+            <!-- ── Menu gauche ── -->
+            <VBox style="-fx-background-color:white;
+                         -fx-border-color:transparent #EDE0D0 transparent transparent;
+                         -fx-border-width:0 1.5 0 0;" minWidth="200">
+
+                <Label text="NAVIGATION"
+                       style="-fx-font-size:10px; -fx-font-weight:bold; -fx-text-fill:#7A6255;
+                              -fx-padding:18 16 6 16; -fx-letter-spacing:1;"/>
+
+                <Button fx:id="btnDemandes"    text="📝  Demandes recues"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuDemandes"/>
+                <Button fx:id="btnBons"        text="📋  Bons de Commande"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuBons"/>
+                <Button fx:id="btnReceptions"  text="📦  Receptions"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuReceptions"/>
+                <Button fx:id="btnEcritures"   text="📒  Ecritures Comptables"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuEcritures"/>
+                <Button fx:id="btnFournisseurs" text="🏢  Fournisseurs"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuFournisseurs"/>
+
+                <Separator style="-fx-padding:8 0;"/>
+
+                <Label text="TABLEAU DE BORD"
+                       style="-fx-font-size:10px; -fx-font-weight:bold; -fx-text-fill:#7A6255;
+                              -fx-padding:10 16 6 16;"/>
+
+                <VBox style="-fx-padding:8 12;" spacing="10">
+
+                    <VBox styleClass="rapport-card" spacing="4">
+                        <Label text="Demandes en attente" styleClass="rapport-titre"/>
+                        <Label fx:id="lblNbDemandes" text="0"
+                               style="-fx-font-size:30px; -fx-font-weight:bold; -fx-text-fill:#E65100;"/>
+                        <Label text="a traiter" style="-fx-font-size:10px; -fx-text-fill:#AAA8A5;"/>
+                    </VBox>
+
+                    <VBox styleClass="rapport-card" spacing="4">
+                        <Label text="BC en cours" styleClass="rapport-titre"/>
+                        <Label fx:id="lblNbBC" text="0"
+                               style="-fx-font-size:30px; -fx-font-weight:bold; -fx-text-fill:#1565C0;"/>
+                        <Label text="envoyes ou partiels" style="-fx-font-size:10px; -fx-text-fill:#AAA8A5;"/>
+                    </VBox>
+
+                    <VBox styleClass="rapport-card" spacing="4">
+                        <Label text="Receptions aujourd'hui" styleClass="rapport-titre"/>
+                        <Label fx:id="lblNbBR" text="0"
+                               style="-fx-font-size:30px; -fx-font-weight:bold; -fx-text-fill:#2E7D32;"/>
+                        <Label text="bons de reception" style="-fx-font-size:10px; -fx-text-fill:#AAA8A5;"/>
+                    </VBox>
+
+                </VBox>
+            </VBox>
+
+            <!-- ── Contenu principal ── -->
+            <StackPane fx:id="spContenu" style="-fx-background-color:#F5EEE4;">
+
+                <!-- ══ Panel Demandes ══ -->
+                <VBox fx:id="panelDemandes" spacing="14" style="-fx-padding:20;">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Demandes d'approvisionnement"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Filtrer :" style="-fx-font-size:12px; -fx-text-fill:#7A6255;"/>
+                        <ComboBox fx:id="cbFiltreDemande" promptText="Tous les statuts"
+                                  style="-fx-pref-height:36px;" onAction="#onFiltrerDemandes"/>
+                    </HBox>
+                    <TableView fx:id="tvDemandes" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colDNum"       text="Numero"           prefWidth="130"/>
+                            <TableColumn fx:id="colDDate"      text="Date"             prefWidth="120"/>
+                            <TableColumn fx:id="colDDemandeur" text="Demandeur"        prefWidth="150"/>
+                            <TableColumn fx:id="colDService"   text="Service"          prefWidth="110"/>
+                            <TableColumn fx:id="colDPriorite"  text="Priorite"         prefWidth="100"/>
+                            <TableColumn fx:id="colDMontant"   text="Montant estime"   prefWidth="120"/>
+                            <TableColumn fx:id="colDStatut"    text="Statut"           prefWidth="110"/>
+                            <TableColumn fx:id="colDActions"   text="Actions"          prefWidth="220"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- ══ Panel Bons de Commande ══ -->
+                <VBox fx:id="panelBons" spacing="14" style="-fx-padding:20;" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Bons de Commande"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Nouveau BC" onAction="#onNouveauBC"
+                                style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                       -fx-background-radius:8; -fx-padding:8 18; -fx-cursor:hand;
+                                       -fx-font-weight:bold; -fx-font-size:13px;"/>
+                    </HBox>
+                    <TableView fx:id="tvBons" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colBNum"       text="Numero BC"     prefWidth="130"/>
+                            <TableColumn fx:id="colBDate"      text="Date"          prefWidth="100"/>
+                            <TableColumn fx:id="colBFourn"     text="Fournisseur"   prefWidth="180"/>
+                            <TableColumn fx:id="colBMontant"   text="Montant TTC"   prefWidth="120"/>
+                            <TableColumn fx:id="colBLivraison" text="Livraison"     prefWidth="100"/>
+                            <TableColumn fx:id="colBStatut"    text="Statut"        prefWidth="110"/>
+                            <TableColumn fx:id="colBActions"   text="Actions"       prefWidth="230"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- ══ Panel Réceptions ══ -->
+                <VBox fx:id="panelReceptions" spacing="14" style="-fx-padding:20;" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Bons de Reception"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Nouvelle reception" onAction="#onNouvelleReception"
+                                style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                       -fx-background-radius:8; -fx-padding:8 18; -fx-cursor:hand;
+                                       -fx-font-weight:bold; -fx-font-size:13px;"/>
+                    </HBox>
+                    <TableView fx:id="tvReceptions" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colRNum"     text="N° BR"         prefWidth="130"/>
+                            <TableColumn fx:id="colRDate"    text="Date"          prefWidth="110"/>
+                            <TableColumn fx:id="colRFourn"   text="Fournisseur"   prefWidth="170"/>
+                            <TableColumn fx:id="colRBC"      text="BC lie"        prefWidth="120"/>
+                            <TableColumn fx:id="colRMontant" text="Montant TTC"   prefWidth="120"/>
+                            <TableColumn fx:id="colRStatut"  text="Statut"        prefWidth="90"/>
+                            <TableColumn fx:id="colRActions" text="Actions"       prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- ══ Panel Écritures ══ -->
+                <VBox fx:id="panelEcritures" spacing="14" style="-fx-padding:20;" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Ecritures Comptables"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Nouvelle ecriture" onAction="#onNouvelleEcriture"
+                                style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                       -fx-background-radius:8; -fx-padding:8 18; -fx-cursor:hand;
+                                       -fx-font-weight:bold; -fx-font-size:13px;"/>
+                    </HBox>
+
+                    <HBox spacing="14">
+                        <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Total Debits (mois)" styleClass="rapport-titre"/>
+                            <Label fx:id="lblTotalDebits" text="0 F" styleClass="rapport-valeur"/>
+                        </VBox>
+                        <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Total Credits (mois)" styleClass="rapport-titre"/>
+                            <Label fx:id="lblTotalCredits" text="0 F" styleClass="rapport-valeur-vert"/>
+                        </VBox>
+                        <VBox styleClass="rapport-card" spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Solde (Credits - Debits)" styleClass="rapport-titre"/>
+                            <Label fx:id="lblSolde" text="0 F" styleClass="rapport-valeur"/>
+                        </VBox>
+                    </HBox>
+
+                    <TableView fx:id="tvEcritures" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colENum"    text="Numero"        prefWidth="130"/>
+                            <TableColumn fx:id="colEDate"   text="Date"          prefWidth="110"/>
+                            <TableColumn fx:id="colEType"   text="Type"          prefWidth="110"/>
+                            <TableColumn fx:id="colEDesc"   text="Description"   prefWidth="210"/>
+                            <TableColumn fx:id="colEDebit"  text="Debit"         prefWidth="110"/>
+                            <TableColumn fx:id="colECredit" text="Credit"        prefWidth="110"/>
+                            <TableColumn fx:id="colEVal"    text="Validee"       prefWidth="70"/>
+                            <TableColumn fx:id="colEActions" text="Actions"       prefWidth="90"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- ══ Panel Fournisseurs ══ -->
+                <VBox fx:id="panelFournisseurs" spacing="14" style="-fx-padding:20;" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Fournisseurs"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Nouveau fournisseur" onAction="#onNouveauFournisseur"
+                                style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                       -fx-background-radius:8; -fx-padding:8 18; -fx-cursor:hand;
+                                       -fx-font-weight:bold; -fx-font-size:13px;"/>
+                    </HBox>
+                    <TableView fx:id="tvFournisseurs" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colFCode"  text="Code"       prefWidth="80"/>
+                            <TableColumn fx:id="colFNom"   text="Nom"        prefWidth="230"/>
+                            <TableColumn fx:id="colFTel"   text="Telephone"  prefWidth="130"/>
+                            <TableColumn fx:id="colFMail"  text="Email"      prefWidth="190"/>
+                            <TableColumn fx:id="colFNinea" text="NINEA"      prefWidth="110"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+            </StackPane>
+        </SplitPane>
+    </center>
+</BorderPane>

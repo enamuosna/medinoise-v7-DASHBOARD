@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           fx:controller="sn.medinoise.caisse.controller.LoginController"
+           styleClass="login-root"
+           stylesheets="@../css/medinoise.css"
+           prefWidth="900" prefHeight="660">
+
+    <VBox styleClass="login-card" alignment="CENTER" spacing="18"
+          maxWidth="460" StackPane.alignment="CENTER">
+
+        <!-- Logo -->
+        <VBox alignment="CENTER" spacing="6">
+            <Label text="🥐" style="-fx-font-size:44px;"/>
+            <Label text="LA MÉDINOISE" styleClass="login-titre"/>
+            <Label text="Boulangerie · Pâtisserie · Dakar, Sénégal" styleClass="login-sous-titre"/>
+        </VBox>
+
+        <Separator/>
+
+        <!-- Matricule -->
+        <VBox spacing="4">
+            <Label text="MATRICULE" styleClass="login-label"/>
+            <TextField fx:id="tfMatricule" promptText="ex: CAI001 / ORD001 / CPT001"
+                       styleClass="login-field" onAction="#onConnexion"/>
+        </VBox>
+
+        <!-- Mot de passe -->
+        <VBox spacing="4">
+            <Label text="MOT DE PASSE" styleClass="login-label"/>
+            <PasswordField fx:id="pfMotDePasse" promptText="••••••••"
+                           styleClass="login-field" onAction="#onConnexion"/>
+        </VBox>
+
+        <!-- Sélection caisse (masquée par défaut, affichée pour caissiers) -->
+        <VBox fx:id="vbCaisseZone" spacing="4" visible="false" managed="false">
+            <Label text="CAISSE" styleClass="login-label"/>
+            <ComboBox fx:id="cbCaisse" promptText="Sélectionner une caisse..."
+                      maxWidth="Infinity"
+                      style="-fx-pref-height:44px; -fx-font-size:13px;
+                             -fx-background-radius:8; -fx-border-radius:8;
+                             -fx-border-color:#D4B896; -fx-border-width:1.5;"/>
+        </VBox>
+
+        <!-- Info rôle -->
+        <Label fx:id="lblRoleInfo" text=""
+               style="-fx-font-size:11px; -fx-text-fill:#2E7D32; -fx-font-style:italic;"
+               wrapText="true" maxWidth="380"/>
+
+        <!-- Erreur -->
+        <Label fx:id="lblErreur" text=""
+               style="-fx-font-size:12px; -fx-text-fill:#C62828; -fx-font-weight:bold;
+                      -fx-background-color:#FFEBEE; -fx-background-radius:8; -fx-padding:8 12;"
+               visible="false" managed="false"
+               wrapText="true" maxWidth="380"/>
+
+        <!-- Bouton -->
+        <Button text="🔐  SE CONNECTER" styleClass="btn-connexion"
+                maxWidth="Infinity" onAction="#onConnexion"/>
+
+        <!-- Modules disponibles -->
+        <VBox alignment="CENTER" spacing="4"
+              style="-fx-background-color:#FDF6EC; -fx-background-radius:10; -fx-padding:10 14;">
+            <Label text="MODULES DISPONIBLES" style="-fx-font-size:10px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"/>
+            <Label text="🏪 Caisse · 📋 Comptabilité · 🏭 Magasin · 📝 Demandes"
+                   style="-fx-font-size:11px; -fx-text-fill:#5C3319;"/>
+        </VBox>
+
+        <Label text="v3.0.0 — Médinoise Digital © 2024"
+               style="-fx-font-size:10px; -fx-text-fill:#AAA8A5;"/>
+    </VBox>
+</StackPane>

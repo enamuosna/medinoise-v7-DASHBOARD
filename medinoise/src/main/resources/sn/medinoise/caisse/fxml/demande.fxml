@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="sn.medinoise.caisse.controller.DemandeController"
+            stylesheets="@../css/medinoise.css"
+            prefWidth="1280" prefHeight="800"
+            style="-fx-background-color:#F5EEE4;">
+
+    <!-- TOPBAR -->
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="14">
+            <VBox alignment="CENTER_LEFT">
+                <Label text="LA MEDINOISE" styleClass="topbar-logo"/>
+                <Label text="Service Demandeur" styleClass="topbar-sous"/>
+            </VBox>
+            <Label text="Demandes d'approvisionnement" styleClass="topbar-caisse"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblHeure" text="00:00" styleClass="topbar-heure"/>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <VBox alignment="CENTER_RIGHT">
+                <Label fx:id="lblUser" text="Utilisateur" styleClass="topbar-user"/>
+                <Label fx:id="lblRole" text="Role"        styleClass="topbar-role"/>
+            </VBox>
+            <Separator orientation="VERTICAL" style="-fx-background-color:rgba(255,255,255,0.2);"/>
+            <Button text="Deconnexion" styleClass="btn-topbar-danger" onAction="#onDeconnexion"/>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.20" style="-fx-background-color:#F5EEE4;">
+
+            <!-- MENU GAUCHE -->
+            <VBox style="-fx-background-color:white;
+                         -fx-border-color:transparent #EDE0D0 transparent transparent;
+                         -fx-border-width:0 1.5 0 0;" minWidth="210">
+
+                <Label text="NAVIGATION" style="-fx-font-size:10px; -fx-font-weight:bold;
+                       -fx-text-fill:#7A6255; -fx-padding:18 16 6 16;"/>
+
+                <Button fx:id="btnMenuNouvelle"    text="📝  Nouvelle Demande"
+                        styleClass="menu-btn menu-btn-actif" maxWidth="Infinity" onAction="#onMenuNouvelle"/>
+                <Button fx:id="btnMenuHistorique"  text="📋  Mes Demandes"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuHistorique"/>
+                <Button fx:id="btnMenuSuivi"       text="🔍  Suivi en temps reel"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuSuivi"/>
+                <Button fx:id="btnMenuCatalogue"   text="📦  Catalogue Produits"
+                        styleClass="menu-btn" maxWidth="Infinity" onAction="#onMenuCatalogue"/>
+
+                <Separator style="-fx-padding:4 0;"/>
+
+                <!-- KPI sidebar -->
+                <Label text="MES STATISTIQUES" style="-fx-font-size:10px; -fx-font-weight:bold;
+                       -fx-text-fill:#7A6255; -fx-padding:10 16 6 16;"/>
+
+                <VBox style="-fx-padding:8 12;" spacing="7">
+                    <VBox styleClass="rapport-card" spacing="3">
+                        <Label text="Total demandes" styleClass="rapport-titre"/>
+                        <Label fx:id="lblKpiTotal" text="0"
+                               style="-fx-font-size:26px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                    </VBox>
+                    <VBox styleClass="rapport-card" spacing="3">
+                        <Label text="En attente" styleClass="rapport-titre"/>
+                        <Label fx:id="lblKpiAttente" text="0"
+                               style="-fx-font-size:22px; -fx-font-weight:bold; -fx-text-fill:#E65100;"/>
+                    </VBox>
+                    <VBox styleClass="rapport-card" spacing="3">
+                        <Label text="Approuvees" styleClass="rapport-titre"/>
+                        <Label fx:id="lblKpiApprouvee" text="0"
+                               style="-fx-font-size:22px; -fx-font-weight:bold; -fx-text-fill:#2E7D32;"/>
+                    </VBox>
+                    <HBox spacing="8">
+                        <VBox styleClass="rapport-card" spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="Rejetees" styleClass="rapport-titre" style="-fx-font-size:10px;"/>
+                            <Label fx:id="lblKpiRejetee" text="0"
+                                   style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#C62828;"/>
+                        </VBox>
+                        <VBox styleClass="rapport-card" spacing="2" HBox.hgrow="ALWAYS">
+                            <Label text="Livrees" styleClass="rapport-titre" style="-fx-font-size:10px;"/>
+                            <Label fx:id="lblKpiLivree" text="0"
+                                   style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#1565C0;"/>
+                        </VBox>
+                    </HBox>
+                    <VBox styleClass="rapport-card" spacing="2">
+                        <Label text="En commande" styleClass="rapport-titre"/>
+                        <Label fx:id="lblKpiCommande" text="0"
+                               style="-fx-font-size:16px; -fx-font-weight:bold; -fx-text-fill:#6A1B9A;"/>
+                    </VBox>
+                </VBox>
+            </VBox>
+
+            <!-- CONTENU PRINCIPAL -->
+            <StackPane style="-fx-background-color:#F5EEE4;">
+
+                <!-- ════ PANEL NOUVELLE DEMANDE ════ -->
+                <VBox fx:id="panelNouvelle" spacing="0">
+                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                                style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                        <VBox spacing="14" style="-fx-padding:18;">
+
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Label text="Nouvelle Demande d'Approvisionnement"
+                                       style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="* Champs obligatoires"
+                                       style="-fx-font-size:11px; -fx-text-fill:#7A6255; -fx-font-style:italic;"/>
+                            </HBox>
+
+                            <!-- Section 1 : Informations générales -->
+                            <VBox style="-fx-background-color:white; -fx-background-radius:14;
+                                         -fx-border-color:#EDE0D0; -fx-border-radius:14;
+                                         -fx-border-width:1.5; -fx-padding:18;" spacing="12">
+                                <Label text="INFORMATIONS GENERALES"
+                                       style="-fx-font-size:12px; -fx-font-weight:bold; -fx-text-fill:#7A6255;
+                                              -fx-border-color:transparent transparent #EDE0D0 transparent;
+                                              -fx-border-width:0 0 1 0; -fx-padding:0 0 8 0;"/>
+                                <GridPane hgap="16" vgap="10">
+                                    <Label text="Service * :" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                    <TextField fx:id="tfService" promptText="ex: Production, Pâtisserie, Entretien..."
+                                               styleClass="form-field" GridPane.columnIndex="1" GridPane.rowIndex="0"
+                                               GridPane.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label text="Date besoin :" styleClass="form-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                                    <DatePicker fx:id="dpDateBesoin" GridPane.columnIndex="3" GridPane.rowIndex="0"
+                                                style="-fx-pref-height:40px;"/>
+                                    <Label text="Priorite * :" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                    <ComboBox fx:id="cbPriorite" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                              maxWidth="Infinity" style="-fx-pref-height:40px;"/>
+                                    <Label text="Motif :" styleClass="form-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                                    <TextField fx:id="tfMotif" promptText="Raison de la demande..."
+                                               styleClass="form-field" GridPane.columnIndex="3" GridPane.rowIndex="1"
+                                               GridPane.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label text="Observations :" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                    <TextArea fx:id="taObservations" promptText="Informations complémentaires..."
+                                              prefHeight="60" wrapText="true"
+                                              style="-fx-background-radius:8; -fx-border-radius:8;
+                                                     -fx-border-color:#D4B896; -fx-border-width:1.5; -fx-font-size:12px;"
+                                              GridPane.columnIndex="1" GridPane.rowIndex="2"
+                                              GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                </GridPane>
+                            </VBox>
+
+                            <!-- Section 2 : Articles -->
+                            <VBox style="-fx-background-color:white; -fx-background-radius:14;
+                                         -fx-border-color:#EDE0D0; -fx-border-radius:14;
+                                         -fx-border-width:1.5; -fx-padding:18;" spacing="12">
+                                <HBox alignment="CENTER_LEFT">
+                                    <Label text="ARTICLES DEMANDES"
+                                           style="-fx-font-size:12px; -fx-font-weight:bold; -fx-text-fill:#7A6255;
+                                                  -fx-border-color:transparent transparent #EDE0D0 transparent;
+                                                  -fx-border-width:0 0 1 0; -fx-padding:0 0 8 0;"
+                                           HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Label fx:id="lblNbArticles" text="0 article(s)"
+                                           style="-fx-font-size:12px; -fx-font-weight:bold; -fx-text-fill:#C8522A;"/>
+                                </HBox>
+
+                                <!-- Ligne de saisie article -->
+                                <HBox spacing="8" alignment="CENTER_LEFT"
+                                      style="-fx-background-color:#FDF6EC; -fx-background-radius:10;
+                                             -fx-padding:10 14; -fx-border-color:#EDE0D0;
+                                             -fx-border-radius:10; -fx-border-width:1;">
+                                    <ComboBox fx:id="cbArticle" promptText="Choisir un article..."
+                                              HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                                              style="-fx-pref-height:40px;"/>
+                                    <TextField fx:id="tfQteArticle" promptText="Qté"
+                                               prefWidth="75"
+                                               style="-fx-pref-height:40px; -fx-border-radius:8;
+                                                      -fx-background-radius:8; -fx-border-color:#D4B896;
+                                                      -fx-border-width:1.5; -fx-padding:6 10; -fx-alignment:center;
+                                                      -fx-font-size:14px;"/>
+                                    <ComboBox fx:id="cbUnite" prefWidth="90"
+                                              style="-fx-pref-height:40px;"/>
+                                    <TextField fx:id="tfPrixEstime" promptText="Prix HT (F)"
+                                               prefWidth="110"
+                                               style="-fx-pref-height:40px; -fx-border-radius:8;
+                                                      -fx-background-radius:8; -fx-border-color:#D4B896;
+                                                      -fx-border-width:1.5; -fx-padding:6 10;"/>
+                                    <TextField fx:id="tfObsLigne" promptText="Obs. ligne (optionnel)"
+                                               prefWidth="160"
+                                               style="-fx-pref-height:40px; -fx-border-radius:8;
+                                                      -fx-background-radius:8; -fx-border-color:#D4B896;
+                                                      -fx-border-width:1.5; -fx-padding:6 10;"/>
+                                    <Button text="+ Ajouter" onAction="#onAjouterLigne"
+                                            style="-fx-background-color:#C8522A; -fx-text-fill:white;
+                                                   -fx-background-radius:8; -fx-padding:10 16;
+                                                   -fx-cursor:hand; -fx-font-weight:bold; -fx-font-size:13px;"/>
+                                </HBox>
+
+                                <!-- Table des lignes -->
+                                <TableView fx:id="tvLignesDemande" prefHeight="200">
+                                    <columns>
+                                        <TableColumn fx:id="colLDProd"  text="Article"         prefWidth="230"/>
+                                        <TableColumn fx:id="colLDQte"   text="Quantite"        prefWidth="80"/>
+                                        <TableColumn fx:id="colLDUnite" text="Unite"           prefWidth="75"/>
+                                        <TableColumn fx:id="colLDPrix"  text="Prix est.(F)"    prefWidth="110"/>
+                                        <TableColumn fx:id="colLDTotal" text="Total estime"    prefWidth="120"/>
+                                        <TableColumn fx:id="colLDObs"   text="Observations"    prefWidth="160"/>
+                                        <TableColumn fx:id="colLDSup"   text=""               prefWidth="40"/>
+                                    </columns>
+                                    <placeholder>
+                                        <VBox alignment="CENTER" spacing="6" style="-fx-padding:20;">
+                                            <Label text="Aucun article — utilisez le formulaire ci-dessus"
+                                                   style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                                            <Label text="Ou parcourez le Catalogue Produits"
+                                                   style="-fx-font-size:11px; -fx-text-fill:#C8B09A; -fx-font-style:italic;"/>
+                                        </VBox>
+                                    </placeholder>
+                                </TableView>
+
+                                <!-- Total + boutons -->
+                                <HBox alignment="CENTER_LEFT" spacing="12">
+                                    <Button text="🗑 Vider" onAction="#onEffacer"
+                                            style="-fx-background-color:#F5EEE4; -fx-text-fill:#C62828;
+                                                   -fx-background-radius:8; -fx-border-radius:8;
+                                                   -fx-border-color:#EF9A9A; -fx-border-width:1.5;
+                                                   -fx-padding:10 18; -fx-cursor:hand; -fx-font-weight:bold;"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label text="Montant total estime :"
+                                           style="-fx-font-size:13px; -fx-text-fill:#7A6255;"/>
+                                    <Label fx:id="lblTotalEstime" text="0 F"
+                                           style="-fx-font-size:20px; -fx-font-weight:bold; -fx-text-fill:#C8522A;"/>
+                                </HBox>
+                            </VBox>
+
+                            <!-- Bouton soumettre -->
+                            <Button text="📤  Soumettre la demande" onAction="#onSoumettre"
+                                    maxWidth="Infinity"
+                                    style="-fx-background-color:linear-gradient(to bottom,#C8522A,#B84520);
+                                           -fx-text-fill:white; -fx-font-size:16px; -fx-font-weight:bold;
+                                           -fx-background-radius:12; -fx-padding:15; -fx-cursor:hand;
+                                           -fx-effect:dropshadow(gaussian,rgba(200,82,42,0.4),10,0,0,3);"/>
+                            <Label fx:id="lblStatutSoumis" text="" wrapText="true" maxWidth="Infinity"
+                                   style="-fx-font-size:13px; -fx-padding:8 14; -fx-background-radius:8;"/>
+                        </VBox>
+                    </ScrollPane>
+                </VBox>
+
+                <!-- ════ PANEL HISTORIQUE ════ -->
+                <VBox fx:id="panelHistorique" spacing="12" style="-fx-padding:18;"
+                      visible="false" managed="false">
+
+                    <!-- Filtres -->
+                    <VBox style="-fx-background-color:white; -fx-background-radius:12;
+                                 -fx-border-color:#EDE0D0; -fx-border-radius:12;
+                                 -fx-border-width:1.5; -fx-padding:14;" spacing="10">
+                        <Label text="FILTRES" style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"/>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="tfRecherche" promptText="Rechercher (numero, motif, article...)"
+                                       styleClass="search-field" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+                                       onKeyReleased="#onRechercheHistorique"/>
+                            <ComboBox fx:id="cbFiltreStatut" promptText="Tous statuts"
+                                      style="-fx-pref-height:36px; -fx-min-width:160;"
+                                      onAction="#onFiltrerHistorique"/>
+                            <ComboBox fx:id="cbFiltrePriorite" promptText="Toutes priorites"
+                                      style="-fx-pref-height:36px; -fx-min-width:150;"
+                                      onAction="#onFiltrerHistorique"/>
+                            <Label text="Du:" style="-fx-font-weight:bold; -fx-text-fill:#5C3319;"/>
+                            <DatePicker fx:id="dpFiltreDebut" style="-fx-pref-height:36px;"/>
+                            <Label text="Au:" style="-fx-font-weight:bold; -fx-text-fill:#5C3319;"/>
+                            <DatePicker fx:id="dpFiltreFin" style="-fx-pref-height:36px;"/>
+                            <Button text="Reinit." onAction="#onResetFiltres"
+                                    style="-fx-background-color:#F5EEE4; -fx-text-fill:#5C3319;
+                                           -fx-background-radius:8; -fx-border-radius:8;
+                                           -fx-border-color:#D4B896; -fx-border-width:1.5;
+                                           -fx-padding:8 12; -fx-cursor:hand;"/>
+                        </HBox>
+                        <Label fx:id="lblNbResultats" text="0 resultat(s)"
+                               style="-fx-font-size:12px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                    </VBox>
+
+                    <TableView fx:id="tvHistorique" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colHNum"       text="Numero"         prefWidth="130"/>
+                            <TableColumn fx:id="colHDate"      text="Date soumission" prefWidth="130"/>
+                            <TableColumn fx:id="colHService"   text="Service"         prefWidth="120"/>
+                            <TableColumn fx:id="colHPriorite"  text="Priorite"        prefWidth="100"/>
+                            <TableColumn fx:id="colHNbArt"     text="Articles"        prefWidth="70"/>
+                            <TableColumn fx:id="colHMontant"   text="Montant est."    prefWidth="110"/>
+                            <TableColumn fx:id="colHDateBesoin" text="Date besoin"     prefWidth="100"/>
+                            <TableColumn fx:id="colHStatut"    text="Statut"          prefWidth="110"/>
+                            <TableColumn fx:id="colHActions"   text="Actions"         prefWidth="210"/>
+                        </columns>
+                        <placeholder>
+                            <VBox alignment="CENTER" spacing="8" style="-fx-padding:40;">
+                                <Label text="Aucune demande trouvee" style="-fx-font-size:14px; -fx-text-fill:#C8B09A;"/>
+                                <Label text="Utilisez le formulaire pour soumettre votre premiere demande"
+                                       style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                            </VBox>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+
+                <!-- ════ PANEL SUIVI ════ -->
+                <VBox fx:id="panelSuivi" spacing="14" style="-fx-padding:18;"
+                      visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="14">
+                        <Label text="Suivi en temps reel"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Demande :" style="-fx-font-weight:bold; -fx-text-fill:#5C3319;"/>
+                        <ComboBox fx:id="cbSuiviDemande" prefWidth="380"
+                                  style="-fx-pref-height:40px;" onAction="#onSuiviDemandeChange"/>
+                    </HBox>
+
+                    <SplitPane dividerPositions="0.40" VBox.vgrow="ALWAYS">
+
+                        <!-- Gauche : Timeline + infos -->
+                        <ScrollPane fitToWidth="true"
+                                    style="-fx-background-color:#F5EEE4; -fx-border-color:transparent;">
+                            <VBox fx:id="vbSuiviDetail" spacing="14" style="-fx-padding:4;"
+                                  visible="false" managed="false">
+
+                                <!-- En-tête demande -->
+                                <VBox style="-fx-background-color:white; -fx-background-radius:14;
+                                             -fx-border-color:#EDE0D0; -fx-border-radius:14;
+                                             -fx-border-width:1.5; -fx-padding:16;" spacing="10">
+                                    <HBox alignment="CENTER_LEFT" spacing="12">
+                                        <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                            <Label fx:id="lblSuiviNum" text="—"
+                                                   style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                                            <Label fx:id="lblSuiviDate" text=""
+                                                   style="-fx-font-size:11px; -fx-text-fill:#7A6255;"/>
+                                        </VBox>
+                                        <Label fx:id="lblSuiviStatut" text="—"
+                                               style="-fx-font-size:14px; -fx-font-weight:bold;"/>
+                                    </HBox>
+                                    <GridPane hgap="20" vgap="8">
+                                        <Label text="Service :" style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"
+                                               GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                        <Label fx:id="lblSuiviService" text="—"
+                                               style="-fx-font-size:12px; -fx-text-fill:#3D2010;"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                        <Label text="Priorite :" style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"
+                                               GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                        <Label fx:id="lblSuiviPriorite" text="—"
+                                               style="-fx-font-size:12px; -fx-text-fill:#3D2010;"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="Motif :" style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"
+                                               GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                        <Label fx:id="lblSuiviMotif" text="—" wrapText="true"
+                                               style="-fx-font-size:12px; -fx-text-fill:#3D2010;"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                        <Label text="Traite par :" style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"
+                                               GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                                        <Label fx:id="lblSuiviOrdo" text="—"
+                                               style="-fx-font-size:12px; -fx-text-fill:#1565C0; -fx-font-weight:bold;"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                        <Label text="Montant estime :" style="-fx-font-size:11px; -fx-font-weight:bold; -fx-text-fill:#7A6255;"
+                                               GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                                        <Label fx:id="lblSuiviMontant" text="0 F"
+                                               style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#C8522A;"
+                                               GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                                    </GridPane>
+                                </VBox>
+
+                                <!-- Timeline -->
+                                <VBox style="-fx-background-color:white; -fx-background-radius:14;
+                                             -fx-border-color:#EDE0D0; -fx-border-radius:14;
+                                             -fx-border-width:1.5; -fx-padding:16;" spacing="8">
+                                    <Label text="PARCOURS DE LA DEMANDE"
+                                           style="-fx-font-size:12px; -fx-font-weight:bold; -fx-text-fill:#7A6255;
+                                                  -fx-border-color:transparent transparent #EDE0D0 transparent;
+                                                  -fx-border-width:0 0 1 0; -fx-padding:0 0 8 0;"/>
+                                    <VBox fx:id="vbTimeline" spacing="0"/>
+                                </VBox>
+                            </VBox>
+                        </ScrollPane>
+
+                        <!-- Droite : Lignes de la demande -->
+                        <VBox style="-fx-background-color:white; -fx-padding:16;" spacing="10">
+                            <Label text="ARTICLES DE LA DEMANDE"
+                                   style="-fx-font-size:13px; -fx-font-weight:bold; -fx-text-fill:#3D2010;
+                                          -fx-border-color:transparent transparent #EDE0D0 transparent;
+                                          -fx-border-width:0 0 1 0; -fx-padding:0 0 8 0;"/>
+                            <TableView fx:id="tvSuiviLignes" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="colSLProd"   text="Article"      prefWidth="200"/>
+                                    <TableColumn fx:id="colSLQteDem" text="Qte demandee" prefWidth="100"/>
+                                    <TableColumn fx:id="colSLQteAcc" text="Qte accordee" prefWidth="100"/>
+                                    <TableColumn fx:id="colSLUnite"  text="Unite"        prefWidth="80"/>
+                                    <TableColumn fx:id="colSLPrix"   text="Prix est.(F)" prefWidth="100"/>
+                                    <TableColumn fx:id="colSLObs"    text="Observations" prefWidth="150"/>
+                                </columns>
+                                <placeholder>
+                                    <Label text="Selectionnez une demande"
+                                           style="-fx-font-size:12px; -fx-text-fill:#C8B09A;"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+                    </SplitPane>
+                </VBox>
+
+                <!-- ════ PANEL CATALOGUE ════ -->
+                <VBox fx:id="panelCatalogue" spacing="12" style="-fx-padding:18;"
+                      visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Catalogue Produits"
+                               style="-fx-font-size:18px; -fx-font-weight:bold; -fx-text-fill:#3D2010;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="tfRechercheCatalogue"
+                                   promptText="Rechercher ref., produit..."
+                                   styleClass="search-field" prefWidth="240"
+                                   onKeyReleased="#onRechercherCatalogue"/>
+                        <ComboBox fx:id="cbFiltreFamilleCatalogue" promptText="Toutes familles"
+                                  style="-fx-pref-height:36px; -fx-min-width:180;"
+                                  onAction="#onFiltrerFamilleCatalogue"/>
+                    </HBox>
+
+                    <Label text="Cliquez sur + Ajouter pour ajouter directement un produit a votre demande en cours."
+                           style="-fx-font-size:12px; -fx-text-fill:#7A6255; -fx-font-style:italic;
+                                  -fx-background-color:#FDF6EC; -fx-background-radius:8;
+                                  -fx-padding:8 14; -fx-border-color:#EDE0D0; -fx-border-radius:8;
+                                  -fx-border-width:1;"/>
+
+                    <TableView fx:id="tvCatalogue" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colCRef"    text="Ref"         prefWidth="75"/>
+                            <TableColumn fx:id="colCNom"    text="Designation" prefWidth="220"/>
+                            <TableColumn fx:id="colCFamille" text="Famille"     prefWidth="110"/>
+                            <TableColumn fx:id="colCCat"    text="Categorie"   prefWidth="110"/>
+                            <TableColumn fx:id="colCPrix"   text="Prix vente"  prefWidth="100"/>
+                            <TableColumn fx:id="colCUnite"  text="Unite"       prefWidth="80"/>
+                            <TableColumn fx:id="colCStock"  text="Stock dispo" prefWidth="100"/>
+                            <TableColumn fx:id="colCAction" text="Ajouter"     prefWidth="170"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="Catalogue vide — aucun produit actif"
+                                   style="-fx-font-size:13px; -fx-text-fill:#C8B09A;"/>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+
+            </StackPane>
+        </SplitPane>
+    </center>
+</BorderPane>
